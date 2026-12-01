@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import org.polyfrost.skinlayers.render.CompiledMesh;
 import org.polyfrost.skinlayers.render.MeshHost;
 import org.polyfrost.skinlayers.render.MeshOffset;
+import org.polyfrost.skinlayers.render.TranslucentState;
 import net.minecraft.client.render.model.ModelPart;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -47,6 +48,10 @@ public abstract class ModelPartMixin implements MeshHost {
     private CompiledMesh skinLayers$mesh;
     @Unique
     private MeshOffset skinLayers$offset;
+    @Unique
+    private boolean skinLayers$flatTranslucent;
+    @Unique
+    private boolean skinLayers$blending;
 
     @Override
     public void attach(CompiledMesh mesh, MeshOffset offset) {
@@ -54,11 +59,20 @@ public abstract class ModelPartMixin implements MeshHost {
         this.skinLayers$offset = offset;
     }
 
+    @Override
+    public void setFlatTranslucent(boolean translucent) {
+        this.skinLayers$flatTranslucent = translucent;
+    }
+
     @Inject(method = "render(F)V", at = @At("HEAD"), cancellable = true)
     private void skinLayers$renderMesh(float scale, CallbackInfo ci) {
         CompiledMesh mesh = this.skinLayers$mesh;
         MeshOffset offset = this.skinLayers$offset;
         if (mesh == null || offset == null) {
+            if (this.skinLayers$flatTranslucent && this.visible && !this.hide) {
+                TranslucentState.begin();
+                this.skinLayers$blending = true;
+            }
             return;
         }
 
@@ -85,5 +99,13 @@ public abstract class ModelPartMixin implements MeshHost {
 
         GlStateManager.popMatrix();
         GlStateManager.translate(-this.offsetX, -this.offsetY, -this.offsetZ);
+    }
+
+    @Inject(method = "render(F)V", at = @At("RETURN"))
+    private void skinLayers$endFlatBlend(float scale, CallbackInfo ci) {
+        if (this.skinLayers$blending) {
+            this.skinLayers$blending = false;
+            TranslucentState.end();
+        }
     }
 }

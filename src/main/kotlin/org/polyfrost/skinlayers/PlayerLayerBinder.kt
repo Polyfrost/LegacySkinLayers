@@ -5,6 +5,7 @@ import org.polyfrost.skinlayers.render.MeshHost
 import org.polyfrost.skinlayers.config.SkinLayersConfig
 import org.polyfrost.skinlayers.render.MeshOffset
 import org.polyfrost.skinlayers.skin.SkinMeshCache
+import org.polyfrost.skinlayers.skin.SkinMeshes
 import net.minecraft.client.MinecraftClient
 import net.minecraft.client.network.AbstractClientPlayerEntity
 import net.minecraft.client.render.entity.model.PlayerEntityModel
@@ -25,6 +26,8 @@ object PlayerLayerBinder {
 
         val client = MinecraftClient.getInstance()
         if (client.world == null) return
+
+        markTranslucent(model, SkinMeshCache.translucentParts(player.skinTexture, slim))
 
         if (!firstPerson) {
             val camera = client.cameraEntity ?: return
@@ -49,6 +52,20 @@ object PlayerLayerBinder {
         attach(model.rightSleeve, null, null)
         attach(model.leftPants, null, null)
         attach(model.rightPants, null, null)
+        markTranslucent(model, 0)
+    }
+
+    private fun markTranslucent(model: PlayerEntityModel, parts: Int) {
+        markTranslucent(model.hat, parts and SkinMeshes.HAT != 0)
+        markTranslucent(model.jacket, parts and SkinMeshes.JACKET != 0)
+        markTranslucent(model.leftSleeve, parts and SkinMeshes.LEFT_SLEEVE != 0)
+        markTranslucent(model.rightSleeve, parts and SkinMeshes.RIGHT_SLEEVE != 0)
+        markTranslucent(model.leftPants, parts and SkinMeshes.LEFT_PANTS != 0)
+        markTranslucent(model.rightPants, parts and SkinMeshes.RIGHT_PANTS != 0)
+    }
+
+    private fun markTranslucent(part: ModelPart?, translucent: Boolean) {
+        (part as? MeshHost)?.setFlatTranslucent(translucent)
     }
 
     private fun armOffset(mirrored: Boolean, slim: Boolean) =

@@ -29,6 +29,7 @@
   "mixins": [
     "legacy-skin-layers.mixins.json"
   ],
+  "accessWidener": "legacy-skin-layers.accesswidener",
 
   "depends": {
     "minecraft": "1.8.9",
