@@ -3,12 +3,6 @@ package org.polyfrost.skinlayers.render
 import com.mojang.blaze3d.platform.GlStateManager
 import org.lwjgl.opengl.GL11
 
-/**
- * Blend state for semi-transparent skin overlay pixels, matching vanilla's translucent entity path.
- * Entity rendering keeps blending off and an alpha cutoff of 0.1, which draws such pixels fully opaque.
- *
- * Reads the previous state from GlStateManager's cache instead of querying GL, so it costs no driver round trip.
- */
 object TranslucentState {
     private const val MIN_ALPHA = 1f / 255f
 

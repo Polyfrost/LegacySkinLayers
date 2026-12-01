@@ -39,10 +39,6 @@ object SkinMeshCache {
         return SkinMeshes.buildSkull(pixels).also { skulls[skin] = it }
     }
 
-    /**
-     * Bit set of [SkinMeshes] overlay parts with semi-transparent texels. Kept apart from the mesh cache so
-     * players past the 3d layer distance can be checked without building meshes for them.
-     */
     fun translucentParts(skin: Identifier, slim: Boolean): Int {
         val key = Key(skin, slim)
         translucency[key]?.let { return it }

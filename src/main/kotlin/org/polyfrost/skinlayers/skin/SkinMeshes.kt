@@ -51,7 +51,6 @@ class SkinMeshes(
             rightLeg = mesh(pixels, RIGHT_LEG, topPivot = true),
         )
 
-        /** Bit set of the overlay parts whose texture has semi-transparent texels. */
         fun translucentParts(pixels: SkinPixels, slim: Boolean): Int {
             var parts = 0
             if (pixels.hasTranslucent(HEAD)) parts = parts or HAT

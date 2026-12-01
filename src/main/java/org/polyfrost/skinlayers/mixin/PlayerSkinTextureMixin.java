@@ -14,10 +14,6 @@ public abstract class PlayerSkinTextureMixin implements SkinTextureImageAccess {
     @Unique
     private static final int SKIN_SIZE = 64;
 
-    /**
-     * Own reference to the downloaded skin. The texture's field can't be relied on: memory mods such as Sarcio
-     * clear it once the image is uploaded, which is usually before the player is first rendered.
-     */
     @Unique
     private volatile BufferedImage skinLayers$image;
 
