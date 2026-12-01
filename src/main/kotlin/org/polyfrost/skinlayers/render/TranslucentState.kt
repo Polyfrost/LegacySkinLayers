@@ -11,7 +11,6 @@ object TranslucentState {
     private var dstRgb = 0
     private var srcAlpha = 0
     private var dstAlpha = 0
-    private var depthMask = true
     private var alphaFunc = 0
     private var alphaRef = 0f
 
@@ -23,20 +22,17 @@ object TranslucentState {
         dstRgb = blendState.dstFactorRGB
         srcAlpha = blendState.srcFactorAlpha
         dstAlpha = blendState.dstFactorAlpha
-        depthMask = GlStateManager.DEPTH.mask
         alphaFunc = GlStateManager.ALPHA_TEST.func
         alphaRef = GlStateManager.ALPHA_TEST.ref
 
         GlStateManager.enableBlend()
         GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)
-        GlStateManager.depthMask(false)
         GlStateManager.alphaFunc(GL11.GL_GREATER, MIN_ALPHA)
     }
 
     @JvmStatic
     fun end() {
         GlStateManager.alphaFunc(alphaFunc, alphaRef)
-        GlStateManager.depthMask(depthMask)
         GlStateManager.blendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha)
         if (!blend) GlStateManager.disableBlend()
     }
