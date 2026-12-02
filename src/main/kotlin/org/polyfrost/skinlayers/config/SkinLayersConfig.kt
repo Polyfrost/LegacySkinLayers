@@ -13,6 +13,7 @@ import java.util.function.Predicate
 
 object SkinLayersConfig : BaseConfig() {
 
+    private const val GENERAL = "General"
     private const val LAYERS = "Layers"
     private const val SCALING = "Scaling"
     private const val SKULLS = "Skulls"
@@ -20,6 +21,8 @@ object SkinLayersConfig : BaseConfig() {
     private const val COMPATIBILITY = "Compatibility"
 
     private val positive = Predicate<Float> { it > 0f }
+
+    val enabled = BooleanOption("Enabled", "Enable the mod.", true)
 
     val enableHat = BooleanOption("Hat", "Render the hat layer in 3d.", true)
     val enableJacket = BooleanOption("Jacket", "Render the jacket layer in 3d.", true)
@@ -45,6 +48,7 @@ object SkinLayersConfig : BaseConfig() {
     val applySodiumWorkaround = BooleanOption("Sodium Workaround", "Unused on 1.8.9.", false)
 
     val legacyEntries: List<Pair<String, Option>> = listOf(
+        "enabled" to enabled,
         "enableHat" to enableHat,
         "enableJacket" to enableJacket,
         "enableLeftSleeve" to enableLeftSleeve,
@@ -80,6 +84,7 @@ object SkinLayersConfig : BaseConfig() {
     override fun getVersion(): Int = 0
 
     override fun init() {
+        registerOptions(GENERAL, enabled)
         registerOptions(LAYERS, enableHat, enableJacket, enableLeftSleeve, enableRightSleeve, enableLeftPants, enableRightPants)
         registerOptions(SCALING, baseVoxelSize, bodyVoxelWidthSize, headVoxelSize, firstPersonPixelScaling)
         registerOptions(SKULLS, enableSkulls, enableSkullsItems, skullVoxelSize)
