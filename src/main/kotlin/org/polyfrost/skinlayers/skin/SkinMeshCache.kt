@@ -7,6 +7,7 @@ import net.minecraft.util.Identifier
 
 object SkinMeshCache {
     private const val CAPACITY = 64
+    private const val TRANSLUCENCY_CAPACITY = 512
 
     private data class Key(val skin: Identifier, val slim: Boolean)
 
@@ -22,6 +23,10 @@ object SkinMeshCache {
     private val skulls = Cache<Identifier>()
     private val unusable = HashSet<Identifier>()
 
+    private val translucency = object : LinkedHashMap<Key, Int>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, Int>) = size > TRANSLUCENCY_CAPACITY
+    }
+
     fun forPlayer(skin: Identifier, slim: Boolean): SkinMeshes? {
         if (!SkinLayersConfig.enabled.get()) return null
         val key = Key(skin, slim)
@@ -35,6 +40,13 @@ object SkinMeshCache {
         skulls[skin]?.let { return it }
         val pixels = pixels(skin) ?: return null
         return SkinMeshes.buildSkull(pixels).also { skulls[skin] = it }
+    }
+
+    fun translucentParts(skin: Identifier, slim: Boolean): Int {
+        val key = Key(skin, slim)
+        translucency[key]?.let { return it }
+        val pixels = pixels(skin) ?: return 0
+        return SkinMeshes.translucentParts(pixels, slim).also { translucency[key] = it }
     }
 
     private fun pixels(skin: Identifier): SkinPixels? {

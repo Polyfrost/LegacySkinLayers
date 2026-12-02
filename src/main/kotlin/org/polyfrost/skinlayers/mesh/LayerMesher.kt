@@ -6,7 +6,9 @@ class LayerMesher(
     private val fastRender: Boolean,
 ) {
 
-    private val buffer = QuadBuffer()
+    private val solidBuffer = QuadBuffer()
+    private val translucentBuffer = QuadBuffer()
+    private var buffer = solidBuffer
     private val texWidth = pixels.width.toFloat()
     private val texHeight = pixels.height.toFloat()
 
@@ -20,7 +22,7 @@ class LayerMesher(
 
     private data class Mitre(val a: Face, val b: Face)
 
-    fun build(topPivot: Boolean, pivotOffset: Float): FloatArray? {
+    fun build(topPivot: Boolean, pivotOffset: Float): LayerQuads? {
         originX = -box.width / 2f
         originY = if (topPivot) pivotOffset else -box.height + pivotOffset
         originZ = -box.depth / 2f
@@ -36,7 +38,8 @@ class LayerMesher(
 
         if (fastRender && occupied) appendOuterBox()
 
-        return if (buffer.quadCount == 0) null else buffer.toFloatArray()
+        if (solidBuffer.quadCount == 0 && translucentBuffer.quadCount == 0) return null
+        return LayerQuads(solidBuffer.toFloatArray(), translucentBuffer.toFloatArray())
     }
 
     private fun addVoxel(face: Face, faceUv: Uv) {
@@ -88,6 +91,7 @@ class LayerMesher(
         if (!onBorder || backsideOverlaps) hidden = hidden or face.opposite.bit()
         if (fastRender) hidden = hidden or face.bit()
 
+        buffer = if (solid) solidBuffer else translucentBuffer
         emitVoxel(cell, texel, hidden)
     }
 
@@ -126,6 +130,7 @@ class LayerMesher(
         val side = top + d
         val bottom = side + h
 
+        buffer = if (pixels.hasTranslucent(box)) translucentBuffer else solidBuffer
         writeBoxFace(Face.WEST, left, front, side, bottom)
         writeBoxFace(Face.NORTH, front, right, side, bottom)
         writeBoxFace(Face.EAST, right, back, side, bottom)

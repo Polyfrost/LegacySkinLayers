@@ -41,6 +41,8 @@ kotlin {
 }
 
 loom {
+    accessWidenerPath = file("src/main/resources/legacy-skin-layers.accesswidener")
+
     runs.named("client") {
         ideConfigGenerated(true)
         runDir("run")
