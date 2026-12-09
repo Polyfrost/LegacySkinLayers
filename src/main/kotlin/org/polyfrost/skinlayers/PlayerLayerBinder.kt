@@ -1,10 +1,12 @@
 package org.polyfrost.skinlayers
 
+import org.polyfrost.skinlayers.compat.ArgentumCompat
 import org.polyfrost.skinlayers.render.CompiledMesh
 import org.polyfrost.skinlayers.render.MeshHost
 import org.polyfrost.skinlayers.config.SkinLayersConfig
 import org.polyfrost.skinlayers.render.MeshOffset
 import org.polyfrost.skinlayers.skin.SkinMeshCache
+import org.polyfrost.skinlayers.skin.SkinMeshes
 import net.minecraft.client.MinecraftClient
 import net.minecraft.client.network.AbstractClientPlayerEntity
 import net.minecraft.client.render.entity.model.PlayerEntityModel
@@ -21,41 +23,37 @@ object PlayerLayerBinder {
 
     @JvmStatic
     fun bind(model: PlayerEntityModel, player: AbstractClientPlayerEntity, slim: Boolean) {
-        clear(model)
+        val meshes = meshesFor(player, slim)
 
-        val client = MinecraftClient.getInstance()
-        if (client.world == null) return
-
-        if (!firstPerson) {
-            val camera = client.cameraEntity ?: return
-            val lod = SkinLayersConfig.renderDistanceLOD.get().toDouble()
-            if (player.squaredDistanceTo(camera) > lod * lod) return
-        }
-
-        val meshes = SkinMeshCache.forPlayer(player.skinTexture, slim) ?: return
-
-        if (SkinLayersConfig.enableHat.get() && !wearsMobHead(player)) attach(model.hat, meshes.head, MeshOffset.HEAD)
-        if (SkinLayersConfig.enableJacket.get()) attach(model.jacket, meshes.body, MeshOffset.BODY)
-        if (SkinLayersConfig.enableLeftSleeve.get()) attach(model.leftSleeve, meshes.leftArm, armOffset(mirrored = false, slim = slim))
-        if (SkinLayersConfig.enableRightSleeve.get()) attach(model.rightSleeve, meshes.rightArm, armOffset(mirrored = true, slim = slim))
-        if (SkinLayersConfig.enableLeftPants.get()) attach(model.leftPants, meshes.leftLeg, MeshOffset.LEG)
-        if (SkinLayersConfig.enableRightPants.get()) attach(model.rightPants, meshes.rightLeg, MeshOffset.LEG)
+        attach(model.hat, meshes?.head?.takeIf { SkinLayersConfig.enableHat.get() && !wearsMobHead(player) }, MeshOffset.HEAD)
+        attach(model.jacket, meshes?.body?.takeIf { SkinLayersConfig.enableJacket.get() }, MeshOffset.BODY)
+        attach(model.leftSleeve, meshes?.leftArm?.takeIf { SkinLayersConfig.enableLeftSleeve.get() }, armOffset(mirrored = false, slim = slim))
+        attach(model.rightSleeve, meshes?.rightArm?.takeIf { SkinLayersConfig.enableRightSleeve.get() }, armOffset(mirrored = true, slim = slim))
+        attach(model.leftPants, meshes?.leftLeg?.takeIf { SkinLayersConfig.enableLeftPants.get() }, MeshOffset.LEG)
+        attach(model.rightPants, meshes?.rightLeg?.takeIf { SkinLayersConfig.enableRightPants.get() }, MeshOffset.LEG)
     }
 
-    fun clear(model: PlayerEntityModel) {
-        attach(model.hat, null, null)
-        attach(model.jacket, null, null)
-        attach(model.leftSleeve, null, null)
-        attach(model.rightSleeve, null, null)
-        attach(model.leftPants, null, null)
-        attach(model.rightPants, null, null)
+    private fun meshesFor(player: AbstractClientPlayerEntity, slim: Boolean): SkinMeshes? {
+        val client = MinecraftClient.getInstance()
+        if (client.world == null) return null
+
+        if (!firstPerson) {
+            val camera = client.cameraEntity ?: return null
+            val lod = SkinLayersConfig.renderDistanceLOD.get().toDouble()
+            if (player.squaredDistanceTo(camera) > lod * lod) return null
+        }
+
+        return SkinMeshCache.forPlayer(player.skinTexture, slim)
     }
 
     private fun armOffset(mirrored: Boolean, slim: Boolean) =
         MeshOffset.arm(mirrored = mirrored, slim = slim, firstPerson = firstPerson)
 
-    private fun attach(part: ModelPart?, mesh: CompiledMesh?, offset: MeshOffset?) {
-        (part as? MeshHost)?.attach(mesh, offset)
+    private fun attach(part: ModelPart?, mesh: CompiledMesh?, offset: MeshOffset) {
+        if (part == null) return
+        if ((part as MeshHost).attach(mesh, if (mesh != null) offset else null)) {
+            ArgentumCompat.setSource(part, mesh?.source(offset))
+        }
     }
 
     private val AbstractClientPlayerEntity.skinTexture: Identifier

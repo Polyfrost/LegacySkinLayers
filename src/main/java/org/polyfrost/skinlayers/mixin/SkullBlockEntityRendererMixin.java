@@ -24,6 +24,11 @@ public abstract class SkullBlockEntityRendererMixin {
     @Shadow
     private SkullEntityModel overlayModel;
 
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void skinLayers$install(CallbackInfo ci) {
+        SkullLayerBinder.install(skinLayers$overlayPart());
+    }
+
     @Inject(
         method = "render(FFFLnet/minecraft/util/math/Direction;FILcom/mojang/authlib/GameProfile;I)V",
         at = @At("HEAD")

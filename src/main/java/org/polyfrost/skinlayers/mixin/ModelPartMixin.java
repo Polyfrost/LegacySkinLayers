@@ -49,9 +49,13 @@ public abstract class ModelPartMixin implements MeshHost {
     private MeshOffset skinLayers$offset;
 
     @Override
-    public void attach(CompiledMesh mesh, MeshOffset offset) {
+    public boolean attach(CompiledMesh mesh, MeshOffset offset) {
+        if (this.skinLayers$mesh == mesh && this.skinLayers$offset == offset) {
+            return false;
+        }
         this.skinLayers$mesh = mesh;
         this.skinLayers$offset = offset;
+        return true;
     }
 
     @Inject(method = "render(F)V", at = @At("HEAD"), cancellable = true)
