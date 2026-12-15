@@ -7,9 +7,7 @@ import net.ornithemc.osl.config.api.config.option.BooleanOption
 import net.ornithemc.osl.config.api.config.option.FloatOption
 import net.ornithemc.osl.config.api.config.option.IntegerOption
 import net.ornithemc.osl.config.api.config.option.Option
-import net.ornithemc.osl.config.api.config.option.validator.IntegerValidators
 import net.ornithemc.osl.config.api.serdes.FileSerializerType
-import java.util.function.Predicate
 
 object SkinLayersConfig : BaseConfig() {
 
@@ -19,8 +17,6 @@ object SkinLayersConfig : BaseConfig() {
     private const val RENDERING = "Rendering"
     private const val COMPATIBILITY = "Compatibility"
 
-    private val positive = Predicate<Float> { it > 0f }
-
     val enableHat = BooleanOption("Hat", "Render the hat layer in 3d.", true)
     val enableJacket = BooleanOption("Jacket", "Render the jacket layer in 3d.", true)
     val enableLeftSleeve = BooleanOption("Left Sleeve", "Render the left sleeve layer in 3d.", true)
@@ -28,16 +24,16 @@ object SkinLayersConfig : BaseConfig() {
     val enableLeftPants = BooleanOption("Left Pants Leg", "Render the left trouser layer in 3d.", true)
     val enableRightPants = BooleanOption("Right Pants Leg", "Render the right trouser layer in 3d.", true)
 
-    val baseVoxelSize = FloatOption("Base Voxel Size", "How far arm, leg and torso layers sit off the body.", 1.15f, positive)
-    val bodyVoxelWidthSize = FloatOption("Body Voxel Width", "Width scaling of the jacket layer.", 1.05f, positive)
-    val headVoxelSize = FloatOption("Head Voxel Size", "How far the hat layer sits off the head.", 1.18f, positive)
-    val firstPersonPixelScaling = FloatOption("First Person Scaling", "Sleeve scaling on the first person arm.", 1.1f, positive)
+    val baseVoxelSize = FloatOption("Base Voxel Size", "How far arm, leg and torso layers sit off the body.", 1.15f, RangeValidator(1.001f, 1.4f, 0.001f))
+    val bodyVoxelWidthSize = FloatOption("Body Voxel Width", "Width scaling of the jacket layer.", 1.05f, RangeValidator(1.001f, 1.4f, 0.001f))
+    val headVoxelSize = FloatOption("Head Voxel Size", "How far the hat layer sits off the head.", 1.18f, RangeValidator(1.001f, 1.25f, 0.001f))
+    val firstPersonPixelScaling = FloatOption("First Person Scaling", "Sleeve scaling on the first person arm.", 1.1f, RangeValidator(1.02f, 1.3f, 0.001f))
 
     val enableSkulls = BooleanOption("Skulls", "Give placed and worn player heads a 3d hat layer.", true)
     val enableSkullsItems = BooleanOption("Skull Items", "Give player heads rendered as items a 3d hat layer.", true)
-    val skullVoxelSize = FloatOption("Skull Voxel Size", "How far the hat layer sits off a player head.", 1.1f, positive)
+    val skullVoxelSize = FloatOption("Skull Voxel Size", "How far the hat layer sits off a player head.", 1.1f, RangeValidator(1.001f, 1.2f, 0.001f))
 
-    val renderDistanceLOD = IntegerOption("Render Distance", "Layers stop rendering past this many blocks.", 14, IntegerValidators.min(0))
+    val renderDistanceLOD = IntegerOption("Render Distance", "Layers stop rendering past this many blocks.", 14, RangeValidator(5, 40, 1))
     val fastRender = BooleanOption("Fast Render", "Draw outward faces as one box per layer instead of one quad per pixel.", true)
 
     val compatibilityMode = BooleanOption("Compatibility Mode", "Unused on 1.8.9.", true)
