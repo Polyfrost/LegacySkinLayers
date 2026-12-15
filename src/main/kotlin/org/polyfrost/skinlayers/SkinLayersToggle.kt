@@ -1,14 +1,6 @@
 package org.polyfrost.skinlayers
 
-import net.ornithemc.osl.config.api.ConfigManager
 import org.polyfrost.oneconfig.api.toggle.v1.ModToggle
-import org.polyfrost.skinlayers.config.SkinLayersConfig
+import org.polyfrost.oneconfig.api.ui.v1.ModToggles
 
-class SkinLayersToggle : ModToggle {
-    override fun isEnabled(): Boolean = SkinLayersConfig.enabled.get()
-
-    override fun setEnabled(enabled: Boolean) {
-        SkinLayersConfig.enabled.set(enabled)
-        ConfigManager.save(SkinLayersConfig)
-    }
-}
+class SkinLayersToggle : ModToggle by ModToggles.handle(LayersToggle.SHARED_KEY)
