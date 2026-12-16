@@ -1,8 +1,8 @@
 package org.polyfrost.skinlayers.skin
 
 import org.polyfrost.skinlayers.SkinLayers
+import org.polyfrost.skinlayers.LayersToggle
 import org.polyfrost.skinlayers.SkullLayerBinder
-import org.polyfrost.skinlayers.config.SkinLayersConfig
 import org.polyfrost.skinlayers.mesh.SkinPixels
 import net.minecraft.util.Identifier
 
@@ -25,7 +25,7 @@ object SkinMeshCache {
     private val unusable = HashSet<Identifier>()
 
     fun forPlayer(skin: Identifier, slim: Boolean): SkinMeshes? {
-        if (!SkinLayersConfig.enabled.get()) return null
+        if (!LayersToggle.isEnabled()) return null
         val key = Key(skin, slim)
         players[key]?.let { return it }
         val pixels = pixels(skin) ?: return null
@@ -33,7 +33,7 @@ object SkinMeshCache {
     }
 
     fun forSkull(skin: Identifier): SkinMeshes? {
-        if (!SkinLayersConfig.enabled.get()) return null
+        if (!LayersToggle.isEnabled()) return null
         skulls[skin]?.let { return it }
         val pixels = pixels(skin) ?: return null
         return SkinMeshes.buildSkull(pixels).also { skulls[skin] = it }

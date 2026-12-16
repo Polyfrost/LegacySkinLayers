@@ -28,13 +28,13 @@ object SkullLayerBinder {
     private val flat: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
     private val queued: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
 
-    private var enabled = SkinLayersConfig.enabled.get()
+    private var enabled = LayersToggle.isEnabled()
     private var enableSkulls = SkinLayersConfig.enableSkulls.get()
     private var skullVoxelSize = SkinLayersConfig.skullVoxelSize.get()
 
     private val source = Function<Identifier, Any?> { skin ->
         when {
-            !SkinLayersConfig.enabled.get() || !SkinLayersConfig.enableSkulls.get() -> null
+            !LayersToggle.isEnabled() || !SkinLayersConfig.enableSkulls.get() -> null
             itemRender && !SkinLayersConfig.enableSkullsItems.get() && MinecraftClient.getInstance().isOnThread -> null
             skin == zombieTexture || skin in flat -> null
             else -> ready[skin] ?: ArgentumCompat.pending.also { request(skin) }
@@ -71,7 +71,7 @@ object SkullLayerBinder {
     @JvmStatic
     fun tick() {
         if (!ArgentumCompat.available) return
-        val enabled = SkinLayersConfig.enabled.get()
+        val enabled = LayersToggle.isEnabled()
         val enableSkulls = SkinLayersConfig.enableSkulls.get()
         val skullVoxelSize = SkinLayersConfig.skullVoxelSize.get()
         if (enabled == this.enabled && enableSkulls == this.enableSkulls && skullVoxelSize == this.skullVoxelSize) return
