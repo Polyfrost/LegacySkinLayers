@@ -5,11 +5,9 @@ import org.polyfrost.skinlayers.mesh.QuadBuffer
 import net.minecraft.client.render.Tessellator
 import net.minecraft.client.render.VertexFormats
 import net.minecraft.client.util.GlAllocationUtils
-import net.minecraft.util.Identifier
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import java.nio.FloatBuffer
-import java.util.function.Function
 
 import com.mojang.blaze3d.platform.GlStateManager
 
@@ -19,11 +17,7 @@ class CompiledMesh(private val quads: FloatArray) {
     private var displayList = 0
     private var compiledScale = Float.NaN
     private val placed = HashMap<MeshOffset, Placed>()
-    private val sources = HashMap<MeshOffset, Function<Identifier, Any?>>()
     private var disposed = false
-
-    fun source(offset: MeshOffset): Function<Identifier, Any?> =
-        sources.getOrPut(offset) { Function { geometry(offset) } }
 
     fun geometry(offset: MeshOffset): Any? {
         if (!ArgentumCompat.available || disposed) return null

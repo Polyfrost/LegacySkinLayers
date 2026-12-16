@@ -58,6 +58,13 @@ public abstract class ModelPartMixin implements MeshHost {
         return true;
     }
 
+    @Override
+    public Object geometry() {
+        CompiledMesh mesh = this.skinLayers$mesh;
+        MeshOffset offset = this.skinLayers$offset;
+        return mesh == null || offset == null ? null : mesh.geometry(offset);
+    }
+
     @Inject(method = "render(F)V", at = @At("HEAD"), cancellable = true)
     private void skinLayers$renderMesh(float scale, CallbackInfo ci) {
         CompiledMesh mesh = this.skinLayers$mesh;

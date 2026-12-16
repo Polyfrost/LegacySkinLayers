@@ -13,10 +13,15 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel
 import net.minecraft.client.render.model.ModelPart
 import net.minecraft.item.Items
 import net.minecraft.util.Identifier
+import java.util.Collections
+import java.util.WeakHashMap
+import java.util.function.Function
 
 object PlayerLayerBinder {
     private const val PLAYER_SKULL_META = 3
     private const val HELMET_SLOT = 3
+
+    private val sourced: MutableSet<ModelPart> = Collections.newSetFromMap(WeakHashMap())
 
     @JvmStatic
     var firstPerson: Boolean = false
@@ -51,8 +56,10 @@ object PlayerLayerBinder {
 
     private fun attach(part: ModelPart?, mesh: CompiledMesh?, offset: MeshOffset) {
         if (part == null) return
-        if ((part as MeshHost).attach(mesh, if (mesh != null) offset else null)) {
-            ArgentumCompat.setSource(part, mesh?.source(offset))
+        val host = part as MeshHost
+        host.attach(mesh, if (mesh != null) offset else null)
+        if (ArgentumCompat.available && sourced.add(part)) {
+            ArgentumCompat.setSource(part, Function { host.geometry() })
         }
     }
 
