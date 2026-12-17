@@ -1,7 +1,7 @@
 package org.polyfrost.skinlayers.render
 
 interface MeshHost {
-    fun attach(mesh: CompiledMesh?, offset: MeshOffset?): Boolean
+    fun attach(mesh: CompiledMesh?, offset: MeshOffset?)
 
     fun geometry(): Any?
 }
