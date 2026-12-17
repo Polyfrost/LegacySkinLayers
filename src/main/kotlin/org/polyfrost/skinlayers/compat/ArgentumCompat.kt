@@ -18,7 +18,8 @@ object ArgentumCompat {
     }
 
     private val create: MethodHandle? = find {
-        lookup.findConstructor(it, MethodType.methodType(Void.TYPE, FloatBuffer::class.java, Int::class.javaPrimitiveType))
+        val type = MethodType.methodType(Void.TYPE, FloatBuffer::class.java, Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+        MethodHandles.insertArguments(lookup.findConstructor(it, type), 2, false)
             .asType(MethodType.methodType(Any::class.java, FloatBuffer::class.java, Int::class.javaPrimitiveType))
     }
 
