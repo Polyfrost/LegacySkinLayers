@@ -1,16 +1,47 @@
 package org.polyfrost.skinlayers.render
 
+import org.polyfrost.skinlayers.compat.ArgentumCompat
 import org.polyfrost.skinlayers.mesh.QuadBuffer
 import net.minecraft.client.render.Tessellator
 import net.minecraft.client.render.VertexFormats
 import net.minecraft.client.util.GlAllocationUtils
+import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
+import java.nio.FloatBuffer
 
 import com.mojang.blaze3d.platform.GlStateManager
 
 class CompiledMesh(private val quads: FloatArray) {
+    private class Placed(val placement: MeshOffset.Placement, val geometry: Any)
+
     private var displayList = 0
     private var compiledScale = Float.NaN
+    private val placed = HashMap<MeshOffset, Placed>()
+    private var disposed = false
+
+    fun geometry(offset: MeshOffset): Any? {
+        if (!ArgentumCompat.available || disposed) return null
+        val placement = offset.placement()
+        placed[offset]?.let { if (it.placement === placement) return it.geometry else ArgentumCompat.release(it.geometry) }
+        val geometry = ArgentumCompat.geometry(place(placement), quads.size / QuadBuffer.STRIDE * 4) ?: return null
+        placed[offset] = Placed(placement, geometry)
+        return geometry
+    }
+
+    private fun place(placement: MeshOffset.Placement): FloatBuffer {
+        val buffer = BufferUtils.createFloatBuffer(quads.size / QuadBuffer.STRIDE * 4 * 12)
+        for (quad in quads.indices step QuadBuffer.STRIDE) {
+            for (corner in 0 until 4) {
+                val v = quad + 3 + corner * 5
+                buffer.put(placement.x(quads[v])).put(placement.y(quads[v + 1])).put(placement.z(quads[v + 2]))
+                    .put(quads[v + 3]).put(quads[v + 4])
+                    .put(quads[quad]).put(quads[quad + 1]).put(quads[quad + 2])
+                    .put(1f).put(1f).put(1f).put(1f)
+            }
+        }
+        buffer.flip()
+        return buffer
+    }
 
     fun render(scale: Float) {
         if (displayList == 0 || compiledScale != scale) compile(scale)
@@ -18,6 +49,9 @@ class CompiledMesh(private val quads: FloatArray) {
     }
 
     fun dispose() {
+        disposed = true
+        placed.values.forEach { ArgentumCompat.release(it.geometry) }
+        placed.clear()
         if (displayList != 0) {
             GlAllocationUtils.deleteLists(displayList, 1)
             displayList = 0
