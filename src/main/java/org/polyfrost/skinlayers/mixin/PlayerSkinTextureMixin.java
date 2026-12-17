@@ -11,8 +11,16 @@ public abstract class PlayerSkinTextureMixin implements SkinTextureImageAccess {
     @Shadow
     private BufferedImage field_6550;
 
+    @Shadow
+    private boolean field_6553;
+
     @Override
     public BufferedImage image() {
         return this.field_6550;
+    }
+
+    @Override
+    public boolean uploaded() {
+        return this.field_6553;
     }
 }
