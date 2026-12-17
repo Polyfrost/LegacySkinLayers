@@ -1,5 +1,7 @@
 package org.polyfrost.skinlayers.mesh
 
+import kotlin.math.sign
+
 class LayerMesher(
     private val pixels: SkinPixels,
     private val box: BoxLayout,
@@ -180,7 +182,8 @@ class LayerMesher(
             corners[i * 3 + 1] - corners[j * 3 + 1],
             corners[i * 3 + 2] - corners[j * 3 + 2],
         )
-        return (delta * direction.step).compareTo(0f)
+        // Not compareTo: it ranks 0 * -1 (-0.0) below 0, which cuts the wrong corner.
+        return sign(delta * direction.step).toInt()
     }
 
     private fun writeQuad(face: Face, uMin: Int, uMax: Int, vMin: Int, vMax: Int) {
