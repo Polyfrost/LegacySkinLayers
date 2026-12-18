@@ -24,7 +24,9 @@ object SkullLayerBinder {
     @JvmStatic
     var itemRender: Boolean = false
 
-    private val ready = ConcurrentHashMap<Identifier, Any>()
+    private class Baked(val geometry: Any, @Volatile var used: Long)
+
+    private val ready = ConcurrentHashMap<Identifier, Baked>()
     private val flat: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
     private val queued: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
 
@@ -38,7 +40,7 @@ object SkullLayerBinder {
             !LayersToggle.isEnabled() || !SkinLayersConfig.enableSkulls.get() -> null
             itemRender && !SkinLayersConfig.enableSkullsItems.get() && MinecraftClient.getInstance().isOnThread -> null
             skin == zombieTexture || skin in flat -> null
-            else -> ready[skin] ?: ArgentumCompat.pending.also { request(skin) }
+            else -> ready[skin]?.also { it.used = SkinMeshCache.ticks }?.geometry ?: ArgentumCompat.pending.also { request(skin) }
         }
     }
 
@@ -73,6 +75,7 @@ object SkullLayerBinder {
             this.world = world
             releaseReady()
         }
+        trimReady()
         val enabled = LayersToggle.isEnabled()
         val enableSkulls = SkinLayersConfig.enableSkulls.get()
         val skullVoxelSize = SkinLayersConfig.skullVoxelSize.get()
@@ -103,15 +106,27 @@ object SkullLayerBinder {
             flat.add(skin)
             return null
         }
-        if (!ready.containsKey(skin)) head.bake(MeshOffset.SKULL)?.let { ready[skin] = it }
+        if (!ready.containsKey(skin)) head.bake(MeshOffset.SKULL)?.let { ready[skin] = Baked(it, SkinMeshCache.ticks) }
         return head
     }
 
     private fun releaseReady() {
         val iterator = ready.values.iterator()
         while (iterator.hasNext()) {
-            ArgentumCompat.release(iterator.next())
+            ArgentumCompat.release(iterator.next().geometry)
             iterator.remove()
+        }
+    }
+
+    private fun trimReady() {
+        if (ready.size <= SkinMeshCache.CAPACITY) return
+        val now = SkinMeshCache.ticks
+        val stale = ready.entries
+            .filter { now - it.value.used >= SkinMeshCache.KEEP_TICKS }
+            .sortedBy { it.value.used }
+            .take(ready.size - SkinMeshCache.CAPACITY)
+        for ((skin, baked) in stale) {
+            if (ready.remove(skin, baked)) ArgentumCompat.release(baked.geometry)
         }
     }
 

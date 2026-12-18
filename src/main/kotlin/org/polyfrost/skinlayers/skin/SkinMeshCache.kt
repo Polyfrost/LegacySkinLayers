@@ -6,8 +6,8 @@ import org.polyfrost.skinlayers.mesh.SkinPixels
 import net.minecraft.util.Identifier
 
 object SkinMeshCache {
-    private const val CAPACITY = 64
-    private const val KEEP_TICKS = 20
+    const val CAPACITY = 64
+    const val KEEP_TICKS = 20
 
     private data class Key(val skin: Identifier, val slim: Boolean)
 
@@ -34,7 +34,9 @@ object SkinMeshCache {
         }
     }
 
-    private var ticks = 0L
+    @Volatile
+    var ticks = 0L
+        private set
     private val players = Cache<Key>()
     private val skulls = Cache<Identifier>()
     private val unusable = HashSet<Identifier>()
