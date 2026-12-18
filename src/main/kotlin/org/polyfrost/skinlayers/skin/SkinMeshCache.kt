@@ -2,27 +2,48 @@ package org.polyfrost.skinlayers.skin
 
 import org.polyfrost.skinlayers.SkinLayers
 import org.polyfrost.skinlayers.LayersToggle
-import org.polyfrost.skinlayers.SkullLayerBinder
 import org.polyfrost.skinlayers.mesh.SkinPixels
 import net.minecraft.util.Identifier
 
 object SkinMeshCache {
     private const val CAPACITY = 64
+    private const val KEEP_TICKS = 20
 
     private data class Key(val skin: Identifier, val slim: Boolean)
 
-    private class Cache<K>(private val evicted: (K) -> Unit = {}) : LinkedHashMap<K, SkinMeshes>(32, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, SkinMeshes>): Boolean {
-            if (size <= CAPACITY) return false
-            eldest.value.dispose()
-            evicted(eldest.key)
-            return true
+    private class Entry(val meshes: SkinMeshes, var used: Long)
+
+    private class Cache<K> {
+        private val entries = LinkedHashMap<K, Entry>(32, 0.75f, true)
+
+        operator fun get(key: K): SkinMeshes? = entries[key]?.also { it.used = ticks }?.meshes
+
+        operator fun set(key: K, meshes: SkinMeshes) {
+            entries[key] = Entry(meshes, ticks)
+            trim()
+        }
+
+        fun trim() {
+            val iterator = entries.values.iterator()
+            while (entries.size > CAPACITY && iterator.hasNext()) {
+                val eldest = iterator.next()
+                if (ticks - eldest.used < KEEP_TICKS) return
+                iterator.remove()
+                eldest.meshes.dispose()
+            }
         }
     }
 
+    private var ticks = 0L
     private val players = Cache<Key>()
-    private val skulls = Cache<Identifier>(SkullLayerBinder::evicted)
+    private val skulls = Cache<Identifier>()
     private val unusable = HashSet<Identifier>()
+
+    fun tick() {
+        ticks++
+        players.trim()
+        skulls.trim()
+    }
 
     fun forPlayer(skin: Identifier, slim: Boolean): SkinMeshes? {
         if (!LayersToggle.isEnabled()) return null

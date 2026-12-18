@@ -28,6 +28,7 @@ object SkullLayerBinder {
     private val flat: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
     private val queued: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
 
+    private var world: Any? = null
     private var enabled = LayersToggle.isEnabled()
     private var enableSkulls = SkinLayersConfig.enableSkulls.get()
     private var skullVoxelSize = SkinLayersConfig.skullVoxelSize.get()
@@ -64,13 +65,14 @@ object SkullLayerBinder {
         (overlay as? MeshHost)?.attach(null, null)
     }
 
-    fun evicted(skin: Identifier) {
-        ready.remove(skin)
-    }
-
     @JvmStatic
     fun tick() {
         if (!ArgentumCompat.available) return
+        val world = MinecraftClient.getInstance().world
+        if (world !== this.world) {
+            this.world = world
+            releaseReady()
+        }
         val enabled = LayersToggle.isEnabled()
         val enableSkulls = SkinLayersConfig.enableSkulls.get()
         val skullVoxelSize = SkinLayersConfig.skullVoxelSize.get()
@@ -101,12 +103,20 @@ object SkullLayerBinder {
             flat.add(skin)
             return null
         }
-        head.geometry(MeshOffset.SKULL)?.let { ready[skin] = it }
+        if (!ready.containsKey(skin)) head.bake(MeshOffset.SKULL)?.let { ready[skin] = it }
         return head
     }
 
+    private fun releaseReady() {
+        val iterator = ready.values.iterator()
+        while (iterator.hasNext()) {
+            ArgentumCompat.release(iterator.next())
+            iterator.remove()
+        }
+    }
+
     private fun rebuildPlacedSkulls() {
-        ready.clear()
+        releaseReady()
         val world = MinecraftClient.getInstance().world ?: return
         for (blockEntity in world.blockEntities) {
             if (blockEntity is SkullBlockEntity && blockEntity.skullType == PLAYER_SKULL) world.onBlockUpdate(blockEntity.pos)

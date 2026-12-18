@@ -28,6 +28,11 @@ class CompiledMesh(private val quads: FloatArray) {
         return geometry
     }
 
+    fun bake(offset: MeshOffset): Any? {
+        if (!ArgentumCompat.available) return null
+        return ArgentumCompat.geometry(place(offset.placement()), quads.size / QuadBuffer.STRIDE * 4)
+    }
+
     private fun place(placement: MeshOffset.Placement): FloatBuffer {
         val buffer = BufferUtils.createFloatBuffer(quads.size / QuadBuffer.STRIDE * 4 * 12)
         for (quad in quads.indices step QuadBuffer.STRIDE) {
