@@ -5,7 +5,7 @@ import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
 import org.polyfrost.skinlayers.SkullLayerBinder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +30,7 @@ public abstract class SkullRendererMixin {
     }
 
     @Inject(
-            method = "render(FFFLnet/minecraft/util/math/Direction;FILcom/mojang/authlib/GameProfile;I)V",
+            method = "render(FFFLnet/minecraft/core/Direction;FILcom/mojang/authlib/GameProfile;I)V",
             at = @At("HEAD")
     )
     private void legacy_skin_layers$bind(
@@ -41,7 +41,7 @@ public abstract class SkullRendererMixin {
     }
 
     @Inject(
-            method = "render(FFFLnet/minecraft/util/math/Direction;FILcom/mojang/authlib/GameProfile;I)V",
+            method = "render(FFFLnet/minecraft/core/Direction;FILcom/mojang/authlib/GameProfile;I)V",
             at = @At("RETURN")
     )
     private void legacy_skin_layers$unbind(
