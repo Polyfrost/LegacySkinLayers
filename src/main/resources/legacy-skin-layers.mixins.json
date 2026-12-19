@@ -2,17 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "org.polyfrost.skinlayers.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": [
-    "BlockEntityItemStackRenderHelperMixin",
-    "MinecraftClientMixin",
-    "ModelPartMixin",
-    "PlayerEntityModelAccessor",
-    "PlayerEntityRendererMixin",
-    "PlayerSkinTextureMixin",
-    "SkullBlockEntityRendererMixin",
-    "SkullOverlayEntityModelAccessor"
-  ],
+  "compatibilityLevel": "${java}",
   "injectors": {
     "defaultRequire": 1
   }

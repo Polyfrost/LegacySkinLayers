@@ -1,0 +1,12 @@
+mod.id = "legacy-skin-layers"
+mod.name = "LegacySkinLayers"
+mod.version = "1.1.1"
+mod.description = "Three dimensional skin layers for Fabric 1.8.9."
+
+deps.osl = "0.20.0"
+deps.pylon = "0.2.6"
+deps.oneconfig_mod_toggles = "1.0.0"
+deps.quilt_parsers = "0.2.1"
+deps.fabric_language_kotlin = "1.14.4+kotlin.2.5.0"
+
+publish.modrinth = "Ni3Wk7yd"

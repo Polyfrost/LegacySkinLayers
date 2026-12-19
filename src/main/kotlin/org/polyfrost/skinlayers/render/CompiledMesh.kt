@@ -1,15 +1,14 @@
 package org.polyfrost.skinlayers.render
 
+import com.mojang.blaze3d.platform.GlStateManager
 import org.polyfrost.skinlayers.compat.ArgentumCompat
 import org.polyfrost.skinlayers.mesh.QuadBuffer
-import net.minecraft.client.render.Tessellator
-import net.minecraft.client.render.VertexFormats
-import net.minecraft.client.util.GlAllocationUtils
+import net.minecraft.client.render.vertex.Tesselator
+import net.minecraft.client.render.vertex.DefaultVertexFormat
+import net.minecraft.client.render.platform.MemoryTracker
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import java.nio.FloatBuffer
-
-import com.mojang.blaze3d.platform.GlStateManager
 
 class CompiledMesh(private val quads: FloatArray) {
     private class Placed(val placement: MeshOffset.Placement, val geometry: Any)
@@ -58,14 +57,14 @@ class CompiledMesh(private val quads: FloatArray) {
         placed.values.forEach { ArgentumCompat.release(it.geometry) }
         placed.clear()
         if (displayList != 0) {
-            GlAllocationUtils.deleteLists(displayList, 1)
+            MemoryTracker.releaseLists(displayList, 1)
             displayList = 0
             compiledScale = Float.NaN
         }
     }
 
     private fun compile(scale: Float) {
-        if (displayList == 0) displayList = GlAllocationUtils.genLists(1)
+        if (displayList == 0) displayList = MemoryTracker.getLists(1)
         GL11.glNewList(displayList, GL11.GL_COMPILE)
         emit(scale)
         GL11.glEndList()
@@ -73,9 +72,9 @@ class CompiledMesh(private val quads: FloatArray) {
     }
 
     private fun emit(scale: Float) {
-        val tessellator = Tessellator.getInstance()
+        val tessellator = Tesselator.getInstance()
         val builder = tessellator.buffer
-        builder.begin(GL11.GL_QUADS, VertexFormats.POSITION_TEXTURE_NORMAL)
+        builder.begin(GL11.GL_QUADS, DefaultVertexFormat.POSITION_TEX_NORMAL)
 
         for (quad in quads.indices step QuadBuffer.STRIDE) {
             val nx = quads[quad]
@@ -91,10 +90,10 @@ class CompiledMesh(private val quads: FloatArray) {
                     )
                     .texture(quads[v + 3].toDouble(), quads[v + 4].toDouble())
                     .normal(nx, ny, nz)
-                    .next()
+                    .nextVertex()
             }
         }
 
-        tessellator.draw()
+        tessellator.end()
     }
 }
