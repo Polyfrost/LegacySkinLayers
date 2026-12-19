@@ -90,7 +90,7 @@ object SkullLayerBinder {
 
     private fun request(skin: ResourceLocation) {
         if (!queued.add(skin)) return
-        Minecraft.getInstance().executeTask(
+        Minecraft.getInstance().submit(
             Runnable {
                 queued.remove(skin)
                 build(skin)
