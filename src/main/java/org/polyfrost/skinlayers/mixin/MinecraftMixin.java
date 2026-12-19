@@ -1,16 +1,16 @@
 package org.polyfrost.skinlayers.mixin;
 
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import org.polyfrost.skinlayers.SkullLayerBinder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(MinecraftClient.class)
-public abstract class MinecraftClientMixin {
+@Mixin(Minecraft.class)
+public abstract class MinecraftMixin {
     @Inject(method = "tick()V", at = @At("HEAD"))
-    private void skinLayers$tick(CallbackInfo ci) {
+    private void legacy_skin_layers$tick(CallbackInfo ci) {
         SkullLayerBinder.tick();
     }
 }

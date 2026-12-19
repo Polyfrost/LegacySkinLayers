@@ -1,7 +1,9 @@
 package org.polyfrost.skinlayers.mesh
 
 enum class Axis {
-    X, Y, Z;
+    X,
+    Y,
+    Z;
 
     fun choose(x: Float, y: Float, z: Float): Float = when (this) {
         X -> x

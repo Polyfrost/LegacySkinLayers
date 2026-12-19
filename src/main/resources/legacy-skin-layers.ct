@@ -1,0 +1,8 @@
+classTweaker v1 named
+
+accessible field net/minecraft/client/render/model/entity/PlayerModel thinArms Z
+accessible field net/minecraft/client/render/model/block/entity/HumanoidSkullModel hat Lnet/minecraft/client/render/model/ModelPart;
+accessible field net/minecraft/client/renderer/texture/HttpTexture image Ljava/awt/image/BufferedImage;
+accessible field net/minecraft/client/renderer/texture/HttpTexture uploaded Z
+
+inject-interface net/minecraft/client/render/model/ModelPart org/polyfrost/skinlayers/render/MeshHost

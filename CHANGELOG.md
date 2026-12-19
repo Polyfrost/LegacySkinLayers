@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The on/off switch now uses OneConfig's shared `skinlayers3d` toggle, so one switch on the mod card covers both this mod and modern 3D Skin Layers
+- Raised the minimum Fabric Loader version to 0.19.5
+- Declared the Fabric Language Kotlin dependency the mod already needed
 
 ### Removed
 
