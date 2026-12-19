@@ -7,7 +7,7 @@ import org.polyfrost.skinlayers.render.MeshOffset
 import org.polyfrost.skinlayers.skin.SkinMeshCache
 import org.polyfrost.skinlayers.skin.SkinMeshes
 import net.minecraft.client.Minecraft
-import net.minecraft.client.entity.living.player.ClientPlayerEntity
+import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.client.render.model.entity.PlayerModel
 import net.minecraft.client.render.model.ModelPart
 import net.minecraft.world.item.Items
@@ -25,7 +25,7 @@ object PlayerLayerBinder {
     var firstPerson: Boolean = false
 
     @JvmStatic
-    fun bind(model: PlayerModel, player: ClientPlayerEntity, slim: Boolean) {
+    fun bind(model: PlayerModel, player: AbstractClientPlayer, slim: Boolean) {
         val meshes = meshesFor(player, slim)
 
         attach(model.hat, meshes?.head?.takeIf { SkinLayersConfig.enableHat.get() && !wearsMobHead(player) }, MeshOffset.HEAD)
@@ -36,7 +36,7 @@ object PlayerLayerBinder {
         attach(model.rightPants, meshes?.rightLeg?.takeIf { SkinLayersConfig.enableRightPants.get() }, MeshOffset.LEG)
     }
 
-    private fun meshesFor(player: ClientPlayerEntity, slim: Boolean): SkinMeshes? {
+    private fun meshesFor(player: AbstractClientPlayer, slim: Boolean): SkinMeshes? {
         val client = Minecraft.getInstance()
         if (client.level == null) return null
 
@@ -60,7 +60,7 @@ object PlayerLayerBinder {
         }
     }
 
-    private fun wearsMobHead(player: ClientPlayerEntity): Boolean {
+    private fun wearsMobHead(player: AbstractClientPlayer): Boolean {
         val helmet = player.getArmor(HELMET_SLOT) ?: return false
         return helmet.item === Items.SKULL && helmet.metadata != PLAYER_SKULL_META
     }
