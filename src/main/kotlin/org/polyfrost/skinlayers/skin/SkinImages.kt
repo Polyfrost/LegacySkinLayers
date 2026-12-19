@@ -3,9 +3,9 @@ package org.polyfrost.skinlayers.skin
 import com.mojang.blaze3d.platform.GlStateManager
 import org.polyfrost.skinlayers.SkinLayers
 import org.polyfrost.skinlayers.mesh.SkinPixels
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.texture.PlayerSkinTexture
-import net.minecraft.util.Identifier
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.texture.HttpTexture
+import net.minecraft.resources.ResourceLocation
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL12
@@ -15,22 +15,23 @@ import javax.imageio.ImageIO
 object SkinImages {
     private const val SKIN_SIZE = 64
 
-    fun read(skin: Identifier): SkinLookup {
-        val client = MinecraftClient.getInstance()
+    fun read(skin: ResourceLocation): SkinLookup {
+        val client = Minecraft.getInstance()
         val texture = client.textureManager.getTexture(skin)
 
-        if (texture is PlayerSkinTexture) {
-            val access = texture as SkinTextureImageAccess
-            val image = access.image()
+        if (texture is HttpTexture) {
+            val image = texture.image
             return when {
                 image != null -> fromImage(image)
+
                 // Sarcio frees the image once the skin is uploaded, so read it back from the GPU.
-                access.uploaded() -> readBack(client, texture.glId)
+                texture.uploaded -> readBack(client, texture.glId)
+
                 else -> SkinLookup.Pending
             }
         }
 
-        val image = runCatching { client.resourceManager.getResource(skin).inputStream.use(ImageIO::read) }
+        val image = runCatching { client.resourceManager.getResource(skin).asStream().use(ImageIO::read) }
             .onFailure { SkinLayers.LOGGER.debug("No readable image behind skin {}", skin, it) }
             .getOrNull() ?: return SkinLookup.Unusable
         return fromImage(image)
@@ -43,8 +44,8 @@ object SkinImages {
         return SkinLookup.Loaded(SkinPixels(SKIN_SIZE, SKIN_SIZE, argb))
     }
 
-    private fun readBack(client: MinecraftClient, glId: Int): SkinLookup {
-        if (!client.isOnThread) return SkinLookup.Pending
+    private fun readBack(client: Minecraft, glId: Int): SkinLookup {
+        if (!client.isSameThread) return SkinLookup.Pending
 
         val previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D)
         GlStateManager.bindTexture(glId)
