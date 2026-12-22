@@ -1,7 +1,5 @@
 package org.polyfrost.skinlayers.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.render.model.ModelPart;
 import org.jspecify.annotations.Nullable;
@@ -11,6 +9,9 @@ import org.polyfrost.skinlayers.render.MeshOffset;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelPart.class)
 public abstract class ModelPartMixin implements MeshHost {
@@ -61,15 +62,15 @@ public abstract class ModelPartMixin implements MeshHost {
         return mesh == null || offset == null ? null : mesh.geometry(offset);
     }
 
-    @WrapMethod(method = "render(F)V")
-    private void legacy_skin_layers$inline$renderMesh(float scale, Operation<Void> original) {
+    @Inject(method = "render(F)V", at = @At("HEAD"), cancellable = true)
+    private void legacy_skin_layers$renderMesh(float scale, CallbackInfo ci) {
         CompiledMesh mesh = this.legacy_skin_layers$mesh;
         MeshOffset offset = this.legacy_skin_layers$offset;
         if (mesh == null || offset == null) {
-            original.call(scale);
             return;
         }
 
+        ci.cancel();
         if (this.invisible || !this.visible) {
             return;
         }
