@@ -30,6 +30,8 @@ object SkullLayerBinder {
     private val flat: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
     private val queued: MutableSet<Identifier> = ConcurrentHashMap.newKeySet()
 
+    private val skins = HashMap<String, Identifier>()
+
     private var world: Any? = null
     private var enabled = LayersToggle.isEnabled()
     private var enableSkulls = SkinLayersConfig.enableSkulls.get()
@@ -69,12 +71,13 @@ object SkullLayerBinder {
 
     @JvmStatic
     fun tick() {
-        if (!ArgentumCompat.available) return
         val world = MinecraftClient.getInstance().world
         if (world !== this.world) {
             this.world = world
+            skins.clear()
             releaseReady()
         }
+        if (!ArgentumCompat.available) return
         trimReady()
         val enabled = LayersToggle.isEnabled()
         val enableSkulls = SkinLayersConfig.enableSkulls.get()
@@ -139,11 +142,13 @@ object SkullLayerBinder {
     }
 
     private fun skinOf(profile: GameProfile): Identifier {
-        val provider = MinecraftClient.getInstance().skinProvider
+        val client = MinecraftClient.getInstance()
+        val provider = client.skinProvider
         val skin = provider.m_22524589(profile)?.get(MinecraftProfileTexture.Type.SKIN)
 
         return if (skin != null) {
-            provider.m_65195975(skin, MinecraftProfileTexture.Type.SKIN)
+            skins[skin.url]?.takeIf { client.textureManager.getTexture(it) != null }
+                ?: provider.m_65195975(skin, MinecraftProfileTexture.Type.SKIN).also { skins[skin.url] = it }
         } else {
             DefaultSkinHelper.getTexture(PlayerEntity.getUuidFromProfile(profile))
         }
