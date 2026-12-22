@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.minecraft.client.render.model.ModelPart;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.skinlayers.render.CompiledMesh;
 import org.polyfrost.skinlayers.render.MeshHost;
 import org.polyfrost.skinlayers.render.MeshOffset;
@@ -43,18 +44,18 @@ public abstract class ModelPartMixin implements MeshHost {
     public boolean invisible;
 
     @Unique
-    private CompiledMesh legacy_skin_layers$mesh;
+    private @Nullable CompiledMesh legacy_skin_layers$mesh;
     @Unique
-    private MeshOffset legacy_skin_layers$offset;
+    private @Nullable MeshOffset legacy_skin_layers$offset;
 
     @Override
-    public void legacy_skin_layers$attach(CompiledMesh mesh, MeshOffset offset) {
+    public void legacy_skin_layers$attach(@Nullable CompiledMesh mesh, @Nullable MeshOffset offset) {
         this.legacy_skin_layers$mesh = mesh;
         this.legacy_skin_layers$offset = offset;
     }
 
     @Override
-    public Object legacy_skin_layers$geometry() {
+    public @Nullable Object legacy_skin_layers$geometry() {
         CompiledMesh mesh = this.legacy_skin_layers$mesh;
         MeshOffset offset = this.legacy_skin_layers$offset;
         return mesh == null || offset == null ? null : mesh.geometry(offset);

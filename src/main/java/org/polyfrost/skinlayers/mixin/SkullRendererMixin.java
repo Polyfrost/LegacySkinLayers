@@ -6,6 +6,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.core.Direction;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.skinlayers.SkullLayerBinder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,7 +36,7 @@ public abstract class SkullRendererMixin {
     )
     private void legacy_skin_layers$bind(
             float x, float y, float z, Direction facing, float rotation,
-            int skullType, GameProfile profile, int destroyStage, CallbackInfo ci
+            int skullType, @Nullable GameProfile profile, int destroyStage, CallbackInfo ci
     ) {
         SkullLayerBinder.bind(legacy_skin_layers$overlayPart(), skullType == PLAYER_SKULL ? profile : null);
     }
@@ -46,13 +47,13 @@ public abstract class SkullRendererMixin {
     )
     private void legacy_skin_layers$unbind(
             float x, float y, float z, Direction facing, float rotation,
-            int skullType, GameProfile profile, int destroyStage, CallbackInfo ci
+            int skullType, @Nullable GameProfile profile, int destroyStage, CallbackInfo ci
     ) {
         SkullLayerBinder.clear(legacy_skin_layers$overlayPart());
     }
 
     @Unique
-    private ModelPart legacy_skin_layers$overlayPart() {
+    private @Nullable ModelPart legacy_skin_layers$overlayPart() {
         return this.humanoidModel instanceof HumanoidSkullModel model ? model.hat : null;
     }
 }
