@@ -8,3 +8,4 @@ deps.oneconfig_mod_toggles = "1.0.0"
 deps.quilt_parsers = "0.2.1"
 
 publish.modrinth = "Ni3Wk7yd"
+publish.github = "Polyfrost/LegacySkinLayers"
