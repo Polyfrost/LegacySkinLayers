@@ -3,13 +3,13 @@ package org.polyfrost.skinlayers.skin
 import org.polyfrost.skinlayers.SkinLayers
 import org.polyfrost.skinlayers.LayersToggle
 import org.polyfrost.skinlayers.mesh.SkinPixels
-import net.minecraft.util.Identifier
+import net.minecraft.resources.ResourceLocation
 
 object SkinMeshCache {
     const val CAPACITY = 64
     const val KEEP_TICKS = 20
 
-    private data class Key(val skin: Identifier, val slim: Boolean)
+    private data class Key(val skin: ResourceLocation, val slim: Boolean)
 
     private class Entry(val meshes: SkinMeshes, var used: Long)
 
@@ -38,16 +38,17 @@ object SkinMeshCache {
     var ticks = 0L
         private set
     private val players = Cache<Key>()
-    private val skulls = Cache<Identifier>()
-    private val unusable = HashSet<Identifier>()
+    private val skulls = Cache<ResourceLocation>()
+    private val unusable = HashSet<ResourceLocation>()
 
+    @JvmStatic
     fun tick() {
         ticks++
         players.trim()
         skulls.trim()
     }
 
-    fun forPlayer(skin: Identifier, slim: Boolean): SkinMeshes? {
+    fun forPlayer(skin: ResourceLocation, slim: Boolean): SkinMeshes? {
         if (!LayersToggle.isEnabled()) return null
         val key = Key(skin, slim)
         players[key]?.let { return it }
@@ -55,20 +56,22 @@ object SkinMeshCache {
         return SkinMeshes.build(pixels, slim).also { players[key] = it }
     }
 
-    fun forSkull(skin: Identifier): SkinMeshes? {
+    fun forSkull(skin: ResourceLocation): SkinMeshes? {
         if (!LayersToggle.isEnabled()) return null
         skulls[skin]?.let { return it }
         val pixels = pixels(skin) ?: return null
         return SkinMeshes.buildSkull(pixels).also { skulls[skin] = it }
     }
 
-    fun isUnusable(skin: Identifier): Boolean = skin in unusable
+    fun isUnusable(skin: ResourceLocation): Boolean = skin in unusable
 
-    private fun pixels(skin: Identifier): SkinPixels? {
+    private fun pixels(skin: ResourceLocation): SkinPixels? {
         if (skin in unusable) return null
         return when (val lookup = SkinImages.read(skin)) {
             is SkinLookup.Loaded -> lookup.pixels
+
             SkinLookup.Pending -> null
+
             SkinLookup.Unusable -> {
                 SkinLayers.LOGGER.debug("Skin {} cannot be turned into 3d layers", skin)
                 unusable.add(skin)

@@ -31,8 +31,12 @@ class MeshOffset(
             val voxelSize = headVoxelSize()
             if (cached != null && cached.scaleX == voxelSize) return cached
             return Placement(
-                voxelSize, voxelSize, voxelSize,
-                0f, (HEAD_PIVOT - HEAD_DROP) * PIXELS_PER_BLOCK, -HEAD_PIVOT * PIXELS_PER_BLOCK,
+                voxelSize,
+                voxelSize,
+                voxelSize,
+                0f,
+                (HEAD_PIVOT - HEAD_DROP) * PIXELS_PER_BLOCK,
+                -HEAD_PIVOT * PIXELS_PER_BLOCK,
             ).also { placement = it }
         }
         val scale = limbScale()
@@ -57,17 +61,17 @@ class MeshOffset(
 
     private fun applyHead() {
         val voxelSize = headVoxelSize()
-        GlStateManager.translate(0f, -HEAD_PIVOT, 0f)
-        GlStateManager.scale(voxelSize, voxelSize, voxelSize)
-        GlStateManager.translate(0f, HEAD_PIVOT - HEAD_DROP, 0f)
+        GlStateManager.translatef(0f, -HEAD_PIVOT, 0f)
+        GlStateManager.scalef(voxelSize, voxelSize, voxelSize)
+        GlStateManager.translatef(0f, HEAD_PIVOT - HEAD_DROP, 0f)
     }
 
     private fun applyLimb() {
         val scale = limbScale()
-        GlStateManager.scale(limbWidthScale(scale), HEIGHT_SCALE, scale)
+        GlStateManager.scalef(limbWidthScale(scale), HEIGHT_SCALE, scale)
 
         val inset = if (mirrored) -shape.inset else shape.inset
-        GlStateManager.translate(inset / PIXELS_PER_BLOCK, shape.yOffset / PIXELS_PER_BLOCK, 0f)
+        GlStateManager.translatef(inset / PIXELS_PER_BLOCK, shape.yOffset / PIXELS_PER_BLOCK, 0f)
     }
 
     companion object {

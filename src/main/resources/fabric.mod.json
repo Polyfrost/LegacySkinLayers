@@ -2,7 +2,7 @@
   "schemaVersion": 1,
 
   "id": "legacy-skin-layers",
-  "version": "${version}",
+  "version": "${mod_version}",
   "name": "LegacySkinLayers",
   "description": "Three dimensional skin layers for Fabric 1.8.9.",
 
@@ -19,6 +19,7 @@
   "license": "GPL-3.0-only",
   "icon": "assets/legacy-skin-layers/icon.png",
   "environment": "client",
+  "accessWidener": "legacy-skin-layers.ct",
 
   "entrypoints": {
     "client-init": [
@@ -35,7 +36,8 @@
 
   "depends": {
     "minecraft": "1.8.9",
-    "fabricloader": ">=0.18.0",
+    "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": "*",
     "osl-config": ">=0.6.0",
     "osl-entrypoints": ">=0.6.0"
   },

@@ -2,17 +2,15 @@ package org.polyfrost.skinlayers
 
 import org.polyfrost.skinlayers.compat.ArgentumCompat
 import org.polyfrost.skinlayers.render.CompiledMesh
-import org.polyfrost.skinlayers.render.MeshHost
 import org.polyfrost.skinlayers.config.SkinLayersConfig
 import org.polyfrost.skinlayers.render.MeshOffset
 import org.polyfrost.skinlayers.skin.SkinMeshCache
 import org.polyfrost.skinlayers.skin.SkinMeshes
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.network.AbstractClientPlayerEntity
-import net.minecraft.client.render.entity.model.PlayerEntityModel
+import net.minecraft.client.Minecraft
+import net.minecraft.client.player.AbstractClientPlayer
+import net.minecraft.client.render.model.entity.PlayerModel
 import net.minecraft.client.render.model.ModelPart
-import net.minecraft.item.Items
-import net.minecraft.util.Identifier
+import net.minecraft.world.item.Items
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.function.Function
@@ -27,7 +25,7 @@ object PlayerLayerBinder {
     var firstPerson: Boolean = false
 
     @JvmStatic
-    fun bind(model: PlayerEntityModel, player: AbstractClientPlayerEntity, slim: Boolean) {
+    fun bind(model: PlayerModel, player: AbstractClientPlayer, slim: Boolean) {
         val meshes = meshesFor(player, slim)
 
         attach(model.hat, meshes?.head?.takeIf { SkinLayersConfig.enableHat.get() && !wearsMobHead(player) }, MeshOffset.HEAD)
@@ -38,9 +36,9 @@ object PlayerLayerBinder {
         attach(model.rightPants, meshes?.rightLeg?.takeIf { SkinLayersConfig.enableRightPants.get() }, MeshOffset.LEG)
     }
 
-    private fun meshesFor(player: AbstractClientPlayerEntity, slim: Boolean): SkinMeshes? {
-        val client = MinecraftClient.getInstance()
-        if (client.world == null) return null
+    private fun meshesFor(player: AbstractClientPlayer, slim: Boolean): SkinMeshes? {
+        val client = Minecraft.getInstance()
+        if (client.level == null) return null
 
         if (!firstPerson) {
             val camera = client.cameraEntity ?: return null
@@ -48,7 +46,7 @@ object PlayerLayerBinder {
             if (player.squaredDistanceTo(camera) > lod * lod) return null
         }
 
-        return SkinMeshCache.forPlayer(player.skinTexture, slim)
+        return SkinMeshCache.forPlayer(player.skinTextureLocation, slim)
     }
 
     private fun armOffset(mirrored: Boolean, slim: Boolean) =
@@ -56,18 +54,14 @@ object PlayerLayerBinder {
 
     private fun attach(part: ModelPart?, mesh: CompiledMesh?, offset: MeshOffset) {
         if (part == null) return
-        val host = part as MeshHost
-        host.attach(mesh, if (mesh != null) offset else null)
+        part.`legacy_skin_layers$attach`(mesh, if (mesh != null) offset else null)
         if (ArgentumCompat.available && sourced.add(part)) {
-            ArgentumCompat.setSource(part, Function { host.geometry() })
+            ArgentumCompat.setSource(part, Function { part.`legacy_skin_layers$geometry`() })
         }
     }
 
-    private val AbstractClientPlayerEntity.skinTexture: Identifier
-        get() = capeId
-
-    private fun wearsMobHead(player: AbstractClientPlayerEntity): Boolean {
-        val helmet = player.getArmorSlot(HELMET_SLOT) ?: return false
-        return helmet.item === Items.SKULL && helmet.data != PLAYER_SKULL_META
+    private fun wearsMobHead(player: AbstractClientPlayer): Boolean {
+        val helmet = player.getArmor(HELMET_SLOT) ?: return false
+        return helmet.item === Items.SKULL && helmet.metadata != PLAYER_SKULL_META
     }
 }

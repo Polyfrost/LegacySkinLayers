@@ -1,7 +1,7 @@
 package org.polyfrost.skinlayers.compat
 
 import net.minecraft.client.render.model.ModelPart
-import net.minecraft.util.Identifier
+import net.minecraft.resources.ResourceLocation
 import java.lang.invoke.MethodHandle
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
@@ -46,17 +46,17 @@ object ArgentumCompat {
     }
 
     fun geometry(vertices: FloatBuffer, vertexCount: Int): Any? {
-        if (!available) return null
-        return create!!.invokeExact(vertices, vertexCount)
+        val create = create.takeIf { available } ?: return null
+        return create.invokeExact(vertices, vertexCount)
     }
 
-    fun setSource(part: ModelPart, source: Function<Identifier, Any?>?) {
-        if (!available) return
-        setSourceHandle!!.invokeExact(part, source)
+    fun setSource(part: ModelPart, source: Function<ResourceLocation, Any?>?) {
+        val setSource = setSourceHandle.takeIf { available } ?: return
+        setSource.invokeExact(part, source)
     }
 
     fun release(geometry: Any) {
-        if (!available) return
-        releaseHandle!!.invokeExact(geometry)
+        val release = releaseHandle.takeIf { available } ?: return
+        release.invokeExact(geometry)
     }
 }
