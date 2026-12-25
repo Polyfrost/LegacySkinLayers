@@ -77,6 +77,7 @@ object SkullLayerBinder {
             releaseReady()
         }
         if (!ArgentumCompat.available) return
+        buildQueued()
         trimReady()
         val enabled = LayersToggle.isEnabled()
         val enableSkulls = SkinLayersConfig.enableSkulls.get()
@@ -89,13 +90,14 @@ object SkullLayerBinder {
     }
 
     private fun request(skin: ResourceLocation) {
-        if (!queued.add(skin)) return
-        Minecraft.getInstance().submit(
-            Runnable {
-                queued.remove(skin)
-                build(skin)
-            }
-        )
+        if (Minecraft.getInstance().isSameThread) build(skin) else queued.add(skin)
+    }
+
+    private fun buildQueued() {
+        for (skin in queued) {
+            queued.remove(skin)
+            build(skin)
+        }
     }
 
     private fun build(skin: ResourceLocation): CompiledMesh? {
