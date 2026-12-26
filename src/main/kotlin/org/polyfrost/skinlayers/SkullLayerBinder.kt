@@ -74,6 +74,7 @@ object SkullLayerBinder {
         if (level !== this.level) {
             this.level = level
             skins.clear()
+            queued.clear()
             releaseReady()
         }
         if (!ArgentumCompat.available) return
