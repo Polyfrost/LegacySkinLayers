@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Raised the minimum Fabric Loader version to 0.19.5
 - Declared the Fabric Language Kotlin dependency the mod already needed
+- Skins are no longer read back from the GPU when a player or player head first gets 3D layers, which could stall a frame
 
 ## [1.1.1] - 2026-12-24
 
