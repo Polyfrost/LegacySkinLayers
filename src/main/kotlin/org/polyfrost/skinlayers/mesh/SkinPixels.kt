@@ -1,12 +1,23 @@
 package org.polyfrost.skinlayers.mesh
 
-class SkinPixels(val width: Int, val height: Int, private val argb: IntArray) {
-    fun isPresent(texel: Uv): Boolean = alpha(texel) != 0
+import java.util.BitSet
 
-    fun isSolid(texel: Uv): Boolean = alpha(texel) == 0xFF
+class SkinPixels(val width: Int, val height: Int, argb: IntArray) {
+    private val present = BitSet(argb.size)
+    private val solid = BitSet(argb.size)
 
-    private fun alpha(texel: Uv): Int {
-        if (texel.u < 0 || texel.v < 0 || texel.u >= width || texel.v >= height) return 0
-        return argb[texel.v * width + texel.u] ushr 24
+    init {
+        for (i in argb.indices) {
+            val alpha = argb[i] ushr 24
+            present[i] = alpha != 0
+            solid[i] = alpha == 0xFF
+        }
     }
+
+    fun isPresent(texel: Uv): Boolean = texel in present
+
+    fun isSolid(texel: Uv): Boolean = texel in solid
+
+    private operator fun BitSet.contains(texel: Uv): Boolean =
+        texel.u in 0 until width && texel.v in 0 until height && get(texel.v * width + texel.u)
 }
