@@ -41,7 +41,10 @@ object SkullLayerBinder {
             !LayersToggle.isEnabled() || !SkinLayersConfig.enableSkulls.get() -> null
             itemRender && !SkinLayersConfig.enableSkullsItems.get() && Minecraft.getInstance().isSameThread -> null
             skin == zombieTexture || skin in flat -> null
-            else -> ready[skin]?.also { it.used = SkinMeshCache.ticks }?.geometry ?: ArgentumCompat.pending.also { request(skin) }
+            else -> {
+                if (!ready.containsKey(skin)) request(skin)
+                ready[skin]?.also { it.used = SkinMeshCache.ticks }?.geometry ?: ArgentumCompat.pending
+            }
         }
     }
 
@@ -59,7 +62,7 @@ object SkullLayerBinder {
         if (itemRender && !SkinLayersConfig.enableSkullsItems.get()) return
         if (profile == null) return
 
-        val head = build(skinOf(profile)) ?: return
+        val head = headOf(skinOf(profile)) ?: return
         overlay.`legacy_skin_layers$attach`(head, MeshOffset.SKULL)
     }
 
@@ -98,20 +101,20 @@ object SkullLayerBinder {
         )
     }
 
-    private fun build(skin: ResourceLocation): CompiledMesh? {
+    private fun build(skin: ResourceLocation) {
+        val head = headOf(skin) ?: return
+        if (!ready.containsKey(skin)) head.bake(MeshOffset.SKULL)?.let { ready[skin] = Baked(it, SkinMeshCache.ticks) }
+    }
+
+    private fun headOf(skin: ResourceLocation): CompiledMesh? {
         if (Minecraft.getInstance().textureManager.getTexture(skin) == null) return null
         val meshes = SkinMeshCache.forSkull(skin)
         if (meshes == null) {
             if (SkinMeshCache.isUnusable(skin)) flat.add(skin)
             return null
         }
-        val head = meshes.head
-        if (head == null) {
-            flat.add(skin)
-            return null
-        }
-        if (!ready.containsKey(skin)) head.bake(MeshOffset.SKULL)?.let { ready[skin] = Baked(it, SkinMeshCache.ticks) }
-        return head
+        if (meshes.head == null) flat.add(skin)
+        return meshes.head
     }
 
     private fun releaseReady() {
