@@ -39,8 +39,11 @@ object SkullLayerBinder {
     private val source = Function<ResourceLocation, Any?> { skin ->
         when {
             !LayersToggle.isEnabled() || !SkinLayersConfig.enableSkulls.get() -> null
+
             itemRender && !SkinLayersConfig.enableSkullsItems.get() && Minecraft.getInstance().isSameThread -> null
+
             skin == zombieTexture || skin in flat -> null
+
             else -> {
                 if (!ready.containsKey(skin)) request(skin)
                 ready[skin]?.also { it.used = SkinMeshCache.ticks }?.geometry ?: ArgentumCompat.pending
