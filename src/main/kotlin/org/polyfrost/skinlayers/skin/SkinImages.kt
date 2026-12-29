@@ -16,7 +16,8 @@ object SkinImages {
         val texture = client.textureManager.getTexture(skin)
 
         if (texture is HttpTexture) {
-            return texture.image?.let(::fromImage) ?: texture.`legacy_skin_layers$skin`()
+            val kept = texture.`legacy_skin_layers$skin`()
+            return if (kept == SkinLookup.Pending) texture.image?.let(::fromImage) ?: kept else kept
         }
 
         val image = runCatching { client.resourceManager.getResource(skin).asStream().use(ImageIO::read) }
